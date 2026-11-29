@@ -1,3 +1,4 @@
+
 # Central de Despacho
 
 Trabalho desenvolvido para a disciplina DS143 – Estruturas de Dados II, do curso de Tecnologia em Análise e Desenvolvimento de Sistemas (TADS), da Universidade Federal do Paraná (UFPR).
@@ -7,7 +8,7 @@ Trabalho desenvolvido para a disciplina DS143 – Estruturas de Dados II, do cur
 ## Integrantes
 
 - Fernando Augusto Bueno Canquerini – GRR20254201
-- Fabricio Renan Plautz - GRR20253136
+- Fabricio Renan Plautz – GRR20253136
 
 ## Sobre o projeto
 
@@ -45,7 +46,7 @@ Dividimos o mapa em blocos de 25 por 25 células para organizar os chamados de a
 
 Quando uma ambulância precisa escolher um destino, o programa começa procurando nas regiões próximas, em vez de percorrer o mapa inteiro.
 
-Também utilizamos esse arquivo para calcular antecipadamente as distâncias até os hospitais mais próximos.
+Na Etapa 1, também utilizamos esse arquivo para calcular antecipadamente as distâncias até os hospitais mais próximos.
 
 **Seleção de candidatos (`candidatos.go`)**
 
@@ -71,6 +72,22 @@ Também verificamos se ainda existe tempo suficiente para recolher o paciente e 
 
 Quando uma ambulância já está transportando um paciente, ela segue em direção ao hospital mais próximo.
 
+## Etapa 2 – Navegação com obstáculos
+
+Na segunda etapa, o mapa inclui quarteirões e ruas bloqueadas, lidos no início da partida pelo `protocolo.go`. A distância de Manhattan continua sendo usada como limite inferior, mas não é suficiente, sozinha, para definir rotas válidas.
+
+Implementamos em `navegacao.go` uma busca em largura (BFS) com múltiplas origens, executada no preparo para calcular as distâncias reais até os hospitais e indicar o próximo movimento de ambulâncias ocupadas.
+
+Para ambulâncias livres, usamos A* para encontrar caminhos até os chamados sem atravessar bloqueios. As rotas calculadas são reaproveitadas enquanto a posição e o alvo permanecem consistentes.
+
+Em `estrategia.go`, a escolha dos chamados usa o valor, o prazo, o tempo restante e uma estimativa inferior da distância com obstáculos.
+
+Em `despacho.go`, cada ambulância pode tentar candidatos alternativos se o percurso não for encontrado no limite de busca.
+
+Os limites de expansões procuram controlar o custo por turno. Portanto, uma busca interrompida não garante inexistência de caminho.
+
+Os arquivos `navegacao_test.go`, `protocolo_bloqueios_test.go`, `despacho_bloqueios_test.go` e `estrategia_bloqueios_test.go` testam a navegação, a leitura dos bloqueios e a integração com a escolha e a movimentação.
+
 ## Organização dos arquivos
 
 Separamos o projeto em arquivos para facilitar o desenvolvimento, os testes e a manutenção do código.
@@ -79,15 +96,16 @@ Separamos o projeto em arquivos para facilitar o desenvolvimento, os testes e a 
 |---|---|
 | `main.go` | Inicia o programa e controla a execução dos turnos. |
 | `modelos.go` | Define as estruturas que representam chamados, ambulâncias e hospitais. |
-| `protocolo.go` | Realiza a comunicação com o servidor. |
+| `protocolo.go` | Realiza a comunicação com o servidor e lê os bloqueios do mapa. |
 | `chamados.go` | Controla a inserção, remoção e expiração dos chamados. |
 | `hash.go` | Implementa a tabela hash utilizada na busca por identificador. |
 | `expiracao.go` | Implementa o heap mínimo utilizado no controle dos prazos. |
-| `espacial.go` | Organiza os chamados por região e calcula distâncias até hospitais. |
+| `espacial.go` | Organiza os chamados por região e armazena distâncias até hospitais. |
 | `candidatos.go` | Seleciona e reutiliza candidatos nos blocos com muitos chamados. |
 | `estrategia.go` | Avalia os chamados e escolhe os destinos das ambulâncias. |
 | `despacho.go` | Distribui os alvos e envia os comandos de movimento. |
 | `movimento.go` | Calcula as distâncias e as direções de movimento. |
+| `navegacao.go` | Calcula distâncias aos hospitais por BFS e rotas até chamados por A*. |
 | `*_test.go` | Contém os testes automatizados do projeto. |
 
 ## Requisitos
@@ -126,14 +144,30 @@ Testamos o programa nos três cenários disponibilizados pelo professor: pequeno
 
 Durante o desenvolvimento, fizemos ajustes na estratégia e nas estruturas utilizadas para melhorar a pontuação e reduzir o tempo de processamento.
 
-A principal dificuldade foi conseguir avaliar bons chamados sem deixar o programa lento no cenário de estresse. Depois das otimizações, nossa versão alcançou **45 de 45 pontos no corretor da Etapa 1**, utilizando as dez sementes de treinamento de cada cenário.
+A principal dificuldade foi conseguir avaliar bons chamados sem deixar o programa lento no cenário de estresse.
+
+Depois das otimizações, nossa versão alcançou **45 de 45 pontos no corretor da Etapa 1**, utilizando as dez sementes de treinamento de cada cenário.
 
 Esse foi o resultado obtido nos nossos testes. A correção definitiva poderá utilizar outras sementes.
 
-## Etapa 2
+## Resultados da Etapa 2
 
-Na segunda etapa, o mapa passa a ter quarteirões e ruas bloqueadas.
+Testamos a implementação com obstáculos utilizando o corretor disponibilizado pelo professor.
 
-Com isso, a distância de Manhattan deixa de ser suficiente para determinar os caminhos das ambulâncias, sendo necessário considerar os obstáculos e calcular rotas válidas.
+Com as dez sementes de treinamento, obtivemos **15 de 15 pontos adicionais**, vencendo o bot de referência nas dez partidas do cenário médio e nas dez do cenário de estresse.
 
-Essas funcionalidades serão desenvolvidas na continuação do projeto.
+Nos 20 testes realizados, o programa terminou sem infrações e sem estouros de tempo.
+
+O resultado confirma que nossa estratégia conseguiu lidar com os obstáculos sem comprometer o desempenho nos cenários avaliados.
+
+A correção definitiva utiliza sementes diferentes, portanto os resultados finais podem variar.
+
+## Resultado geral
+
+| Avaliação | Pontuação obtida |
+|---|---|
+| Etapa 1 | 45/45 |
+| Etapa 2 | 15/15 |
+| **Total técnico de treinamento** | **60/60** |
+
+Os resultados apresentados correspondem às execuções do corretor de treinamento e não garantem a pontuação da avaliação definitiva.
