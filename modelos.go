@@ -21,4 +21,5 @@ var (
 	hospitais    []Hospital
 	chamados     []Chamado
 	gridEspacial *GridEspacial
+	navegador    *Navegador
 )

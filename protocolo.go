@@ -59,13 +59,34 @@ func lerInicio() {
 	}
 
 	b := inteiro(lerCampos()[1])
+	bloqueios := make([][4]int, 0, b)
 
 	for i := 0; i < b; i++ {
-		lerCampos()
+		c := lerCampos()
+
+		bloqueios = append(bloqueios, [4]int{
+			inteiro(c[0]),
+			inteiro(c[1]),
+			inteiro(c[2]),
+			inteiro(c[3]),
+		})
 	}
 
 	lerCampos()
-	gridEspacial.PrepararHospitais(hospitais)
+
+	if len(bloqueios) > 0 {
+		navegador = novoNavegador(
+			largura,
+			altura,
+			bloqueios,
+			hospitais,
+		)
+
+		gridEspacial.distanciasHospital = navegador.distHospital
+	} else {
+		navegador = nil
+		gridEspacial.PrepararHospitais(hospitais)
+	}
 }
 
 func configurarEntradaSaida() {
