@@ -34,13 +34,43 @@ func distanciaHospital(x, y int) int {
 	return menor
 }
 
-func pontuacaoChamado(a Ambulancia, c Chamado, turno int, alvoAtual int) int64 {
+func estimativaMinimaAteChamado(a Ambulancia, c Chamado) int {
 	ida := distancia(a.X, a.Y, c.X, c.Y)
-	if turno+ida > c.Prazo {
+	if navegador == nil {
+		return ida
+	}
+
+	if !navegador.livre(a.X, a.Y) || !navegador.livre(c.X, c.Y) {
+		return int(distanciaInfinita)
+	}
+
+	largura := navegador.largura
+	distOrigem := navegador.distHospital[a.Y*largura+a.X]
+	distDestino := navegador.distHospital[c.Y*largura+c.X]
+	if distOrigem == distanciaInfinita || distDestino == distanciaInfinita {
+		return int(distanciaInfinita)
+	}
+
+	diferenca := int(distOrigem) - int(distDestino)
+	if diferenca < 0 {
+		diferenca = -diferenca
+	}
+	if diferenca > ida {
+		ida = diferenca
+	}
+	return ida
+}
+
+func pontuacaoChamado(a Ambulancia, c Chamado, turno int, alvoAtual int) int64 {
+	ida := estimativaMinimaAteChamado(a, c)
+	if ida == int(distanciaInfinita) || turno+ida > c.Prazo {
 		return -1
 	}
 
 	volta := distanciaHospital(c.X, c.Y)
+	if volta == int(distanciaInfinita) {
+		return -1
+	}
 	if totalTurnos > 0 && turno+ida+volta > totalTurnos {
 		return -1
 	}
@@ -100,7 +130,7 @@ func selecionarChamado(a Ambulancia, turno int, reservados []int, alvoAtual int)
 			return
 		}
 
-		d := distancia(a.X, a.Y, c.X, c.Y)
+		d := estimativaMinimaAteChamado(a, c)
 
 		if pontos > melhorPontos ||
 			(pontos == melhorPontos && d < menorDistancia) ||
